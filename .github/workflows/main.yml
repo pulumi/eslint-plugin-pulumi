@@ -15,20 +15,12 @@ env:
   GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
   LOCAL_PLAT: linux-amd64
   IS_PRERELEASE: true
-  ESC_ACTION_OIDC_AUTH: true
-  ESC_ACTION_OIDC_ORGANIZATION: pulumi
-  ESC_ACTION_OIDC_REQUESTED_TOKEN_TYPE: urn:pulumi:token-type:access_token:organization
-  ESC_ACTION_ENVIRONMENT: imports/github-secrets
-  ESC_ACTION_EXPORT_ENVIRONMENT_VARIABLES: SLACK_WEBHOOK_URL
 jobs:
   lint:
     name: lint
     runs-on: ubuntu-latest
     continue-on-error: true
     steps:
-      - name: Fetch secrets from ESC
-        id: esc-secrets
-        uses: pulumi/esc-action@34ec3bdf982097b903c2b3dda260a88e04c80877 # v1
       - name: Checkout Repo
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4
       - name: Unshallow clone for tags
@@ -48,9 +40,6 @@ jobs:
     needs: lint
     runs-on: ubuntu-latest
     steps:
-      - name: Fetch secrets from ESC
-        id: esc-secrets
-        uses: pulumi/esc-action@34ec3bdf982097b903c2b3dda260a88e04c80877 # v1
       - name: Checkout Repo
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4
       - name: Unshallow clone for tags
@@ -86,9 +75,6 @@ jobs:
     needs: acceptance-test
     runs-on: ubuntu-latest
     steps:
-      - name: Fetch secrets from ESC
-        id: esc-secrets
-        uses: pulumi/esc-action@34ec3bdf982097b903c2b3dda260a88e04c80877 # v1
       - name: Checkout Repo
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4
       - name: Unshallow clone for tags
