@@ -19,7 +19,7 @@ env:
   ESC_ACTION_OIDC_ORGANIZATION: pulumi
   ESC_ACTION_OIDC_REQUESTED_TOKEN_TYPE: urn:pulumi:token-type:access_token:organization
   ESC_ACTION_ENVIRONMENT: imports/github-secrets
-  ESC_ACTION_EXPORT_ENVIRONMENT_VARIABLES: NODE_AUTH_TOKEN=NPM_TOKEN,NPM_TOKEN,SLACK_WEBHOOK_URL
+  ESC_ACTION_EXPORT_ENVIRONMENT_VARIABLES: SLACK_WEBHOOK_URL
 jobs:
   lint:
     name: lint
@@ -96,8 +96,9 @@ jobs:
       - name: Setup Node
         uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
-          always-auth: true
-          registry-url: https://registry.npmjs.org
+          # No registry-url: it makes setup-node write an .npmrc and export a placeholder
+          # NODE_AUTH_TOKEN; trusted publishing wants no token. npm defaults to npmjs.org.
+          # Node 24 bundles npm >= 11.5.1, which trusted publishing requires.
           node-version: ${{matrix.nodeversion}}
       - name: Download Plugin
         uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
@@ -106,9 +107,10 @@ jobs:
           path: ${{ github.workspace }}
       - name: Rename plugin tarball
         run: mv pulumi-eslint-plugin.tgz pulumi-eslint-plugin-$(jq -r .version < package.json).tgz
-      - env:
-          NODE_AUTH_TOKEN: ${{ steps.esc-secrets.outputs.NPM_TOKEN }}
-        name: Publish Plugin
+      # Authenticates via npm trusted publishing (OIDC), which needs `id-token: write`
+      # (granted by the workflow-level `permissions: write-all`).
+      # See https://docs.npmjs.com/trusted-publishers
+      - name: Publish Plugin
         run: ./scripts/publish_plugin.sh
     strategy:
       fail-fast: false
